@@ -14,6 +14,26 @@ class DocumentRepository:
         )
         return result.scalar_one_or_none()
 
+    async def create(
+        self,
+        user_id: str,
+        original_filename: str,
+        storage_url: str,
+        mime_type: str,
+        size_bytes: int | None,
+    ) -> Document:
+        document = Document(
+            user_id=user_id,
+            original_filename=original_filename,
+            storage_url=storage_url,
+            mime_type=mime_type,
+            size_bytes=size_bytes,
+            status=DocumentStatus.processing,
+        )
+        self.session.add(document)
+        await self.session.flush()
+        return document
+
     async def set_status(
         self,
         document: Document,
